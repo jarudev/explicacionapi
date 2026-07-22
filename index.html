@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API REST Cultural de Bogotá — Simulador educativo</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --surface-dark: #151515;
+      --text: #202124;
+      --muted: #667085;
+      --border: #d7dce2;
+      --yellow: #ffd600;
+      --yellow-dark: #e2bd00;
+      --red: #d92d20;
+      --blue: #175cd3;
+      --green: #067647;
+      --purple: #6938ef;
+      --code: #101828;
+      --code-text: #d0d5dd;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .top-stripe {
+      height: 9px;
+      background: linear-gradient(90deg, var(--yellow) 0 68%, #111 68% 100%);
+    }
+
+    header {
+      background: var(--surface-dark);
+      color: white;
+      padding: 26px clamp(18px, 4vw, 54px) 24px;
+    }
+
+    .header-grid {
+      width: min(1420px, 100%);
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 10px;
+      border: 1px solid rgba(255,255,255,.24);
+      border-radius: 999px;
+      color: #f5f5f5;
+      font-size: .8rem;
+      margin-bottom: 12px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #12b76a;
+      box-shadow: 0 0 0 4px rgba(18,183,106,.14);
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.65rem, 3.1vw, 2.65rem);
+      line-height: 1.1;
+    }
+
+    header p {
+      margin: 0;
+      max-width: 900px;
+      color: #d0d5dd;
+      line-height: 1.55;
+    }
+
+    .district-badge {
+      background: var(--yellow);
+      color: #111;
+      min-width: 170px;
+      padding: 18px;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: 900;
+      letter-spacing: -.02em;
+      box-shadow: 7px 7px 0 rgba(255,255,255,.14);
+    }
+
+    .district-badge small {
+      display: block;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      margin-top: 4px;
+    }
+
+    main {
+      width: min(1420px, 95%);
+      margin: 22px auto 44px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .notice {
+      background: #fffaeb;
+      border: 1px solid #fedf89;
+      border-left: 6px solid var(--yellow-dark);
+      border-radius: 10px;
+      padding: 13px 15px;
+      line-height: 1.5;
+      font-size: .91rem;
+    }
+
+    .notice strong { color: #7a2e0e; }
+
+    .concepts {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 11px;
+    }
+
+    .concept-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      min-height: 118px;
+    }
+
+    .concept-card .number {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #fff4cc;
+      color: #614b00;
+      font-weight: 900;
+      margin-bottom: 9px;
+    }
+
+    .concept-card strong {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .concept-card span {
+      color: var(--muted);
+      font-size: .87rem;
+      line-height: 1.42;
+    }
+
+    .server-line {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 18px;
+    }
+
+    .server-card, .lesson-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 17px;
+    }
+
+    .server-card h2, .lesson-card h2 {
+      font-size: 1rem;
+      margin: 0 0 13px;
+    }
+
+    .server-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .server-metric {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      background: #fafafa;
+    }
+
+    .server-metric span {
+      display: block;
+      color: var(--muted);
+      font-size: .76rem;
+      margin-bottom: 5px;
+    }
+
+    .server-metric strong {
+      font-size: .88rem;
+      overflow-wrap: anywhere;
+    }
+
+    .lesson-card ol {
+      margin: 0;
+      padding-left: 20px;
+      color: #344054;
+      line-height: 1.55;
+      font-size: .9rem;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(16,24,40,.07);
+    }
+
+    .panel-title {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: #fafafa;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .panel-title small {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .panel-body { padding: 18px; }
+
+    .request-row {
+      display: grid;
+      grid-template-columns: 108px 1fr 120px;
+      gap: 9px;
+      margin-bottom: 15px;
+    }
+
+    select, input, textarea, button { font: inherit; }
+
+    select, input, textarea {
+      width: 100%;
+      border: 1px solid #98a2b3;
+      background: #fff;
+      border-radius: 8px;
+      padding: 11px 12px;
+      outline: none;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(23,92,211,.12);
+    }
+
+    textarea {
+      min-height: 225px;
+      resize: vertical;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      line-height: 1.5;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .15s ease, opacity .15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+
+    .send-btn {
+      background: #111;
+      color: white;
+      border-bottom: 4px solid var(--yellow);
+    }
+
+    .secondary-btn {
+      background: #e4e7ec;
+      color: #344054;
+    }
+
+    .label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin: 14px 0 8px;
+      font-size: .9rem;
+      font-weight: 800;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-weight: 400;
+      font-size: .8rem;
+    }
+
+    .examples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .example {
+      background: #fff;
+      border: 1px solid #98a2b3;
+      color: #344054;
+      padding: 8px 10px;
+      font-size: .82rem;
+    }
+
+    .response-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .metric {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+    }
+
+    .metric span {
+      display: block;
+      font-size: .75rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .metric strong { font-size: .95rem; }
+    .status-ok { color: var(--green); }
+    .status-error { color: var(--red); }
+
+    pre {
+      margin: 0;
+      background: var(--code);
+      color: var(--code-text);
+      border-radius: 9px;
+      padding: 14px;
+      overflow: auto;
+      min-height: 225px;
+      max-height: 430px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: .88rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .headers-box { min-height: 105px; }
+
+    .flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 17px;
+    }
+
+    .flow-step {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+      text-align: center;
+      background: #fafafa;
+    }
+
+    .flow-step strong { display: block; margin-bottom: 5px; }
+    .flow-step span { color: var(--muted); font-size: .83rem; }
+    .arrow { color: #111; font-size: 1.45rem; font-weight: 900; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: .88rem;
+    }
+    th { color: var(--muted); background: #fafafa; }
+
+    .method-badge {
+      display: inline-block;
+      min-width: 52px;
+      text-align: center;
+      padding: 4px 7px;
+      border-radius: 999px;
+      font-size: .74rem;
+      font-weight: 900;
+      color: white;
+    }
+
+    .method-get { background: var(--green); }
+    .method-post { background: #b54708; }
+    .empty { color: var(--muted); text-align: center; padding: 22px; }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      background: #111;
+      color: #fff;
+      border-left: 6px solid var(--yellow);
+      border-radius: 8px;
+      padding: 12px 15px;
+      box-shadow: 0 14px 40px rgba(0,0,0,.24);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: .2s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    footer {
+      color: var(--muted);
+      font-size: .8rem;
+      line-height: 1.5;
+      padding: 4px 2px;
+    }
+
+    code.inline {
+      background: #f2f4f7;
+      border: 1px solid #e4e7ec;
+      padding: 2px 5px;
+      border-radius: 5px;
+    }
+
+    @media (max-width: 1000px) {
+      .concepts { grid-template-columns: repeat(2, 1fr); }
+      .server-line, .workspace { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .header-grid { grid-template-columns: 1fr; }
+      .district-badge { max-width: 220px; }
+      .concepts { grid-template-columns: 1fr; }
+      .server-grid, .response-meta { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr; }
+      .arrow { transform: rotate(90deg); }
+      .request-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-stripe"></div>
+
+  <header>
+    <div class="header-grid">
+      <div>
+        <div class="eyebrow"><span class="dot"></span> Servidor público simulado en funcionamiento</div>
+        <h1>API REST de Agenda Cultural de Bogotá</h1>
+        <p>
+          Caso educativo inspirado en los servicios culturales del Distrito Capital.
+          El cliente consulta o registra eventos y el servidor responde en formato JSON.
+        </p>
+      </div>
+      <div class="district-badge">
+        CULTURA BOGOTÁ
+        <small>SIMULADOR EDUCATIVO</small>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="notice">
+      <strong>Aclaración institucional:</strong> este ejercicio usa el nombre
+      “Instituto Distrital de Cultura y Turismo (IDCT)” como referencia histórica.
+      No se conecta con sistemas oficiales ni representa una API real. Los nombres,
+      eventos y direcciones del simulador son datos ficticios para aprendizaje.
+    </section>
+
+    <section class="concepts">
+      <article class="concept-card">
+        <div class="number">1</div>
+        <strong>Ciudadanía o aplicación</strong>
+        <span>El cliente solicita información cultural al Distrito.</span>
+      </article>
+      <article class="concept-card">
+        <div class="number">2</div>
+        <strong>URL del servidor</strong>
+        <span>Indica dónde vive la API pública simulada.</span>
+      </article>
+      <article class="concept-card">
+        <div class="number">3</div>
+        <strong>Endpoint</strong>
+        <span>Representa un recurso, como <code>/api/agenda-cultural</code>.</span>
+      </article>
+      <article class="concept-card">
+        <div class="number">4</div>
+        <strong>Método HTTP</strong>
+        <span><b>GET</b> consulta eventos; <b>POST</b> registra uno nuevo.</span>
+      </article>
+      <article class="concept-card">
+        <div class="number">5</div>
+        <strong>Respuesta JSON</strong>
+        <span>La API devuelve datos y un código de estado HTTP.</span>
+      </article>
+    </section>
+
+    <section class="server-line">
+      <article class="server-card">
+        <h2>Información del servidor público simulado</h2>
+        <div class="server-grid">
+          <div class="server-metric">
+            <span>Entidad de referencia</span>
+            <strong>IDCT — caso histórico</strong>
+          </div>
+          <div class="server-metric">
+            <span>Host educativo</span>
+            <strong>cultura.distrito.local</strong>
+          </div>
+          <div class="server-metric">
+            <span>Formato de intercambio</span>
+            <strong>application/json</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="lesson-card">
+        <h2>Reto para los estudiantes</h2>
+        <ol>
+          <li>Consulta todos los eventos con GET.</li>
+          <li>Busca un evento por su identificador.</li>
+          <li>Registra una actividad nueva con POST.</li>
+          <li>Elimina un campo del JSON y analiza el error.</li>
+        </ol>
+      </article>
+    </section>
+
+    <section class="flow">
+      <div class="flow-step">
+        <strong>Cliente</strong>
+        <span>Navegador o aplicación ciudadana</span>
+      </div>
+      <div class="arrow">→</div>
+      <div class="flow-step">
+        <strong>Servidor del Distrito</strong>
+        <span>Procesa la ruta y el método HTTP</span>
+      </div>
+      <div class="arrow">→</div>
+      <div class="flow-step">
+        <strong>JSON + estado HTTP</strong>
+        <span>Datos que el cliente puede interpretar</span>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <article class="panel">
+        <div class="panel-title">
+          <span>Petición HTTP</span>
+          <small>Lo que envía el cliente</small>
+        </div>
+        <div class="panel-body">
+          <div class="request-row">
+            <select id="method" aria-label="Método HTTP">
+              <option value="GET">GET</option>
+              <option value="POST">POST</option>
+            </select>
+            <input id="endpoint" value="/api/agenda-cultural" aria-label="Endpoint" />
+            <button id="sendBtn" class="send-btn">Enviar</button>
+          </div>
+
+          <div class="label">
+            <span>URL completa construida</span>
+            <span class="hint">Host + endpoint</span>
+          </div>
+          <pre id="fullUrl" class="headers-box">https://cultura.distrito.local/api/agenda-cultural</pre>
+
+          <div class="label">
+            <span>Cabeceras de la petición</span>
+            <span class="hint">Metadatos para el servidor</span>
+          </div>
+          <pre class="headers-box">Accept: application/json
+Content-Type: application/json
+X-Entidad-Educativa: IDCT</pre>
+
+          <div class="label">
+            <span>Cuerpo JSON</span>
+            <span class="hint">Solo se procesa con POST</span>
+          </div>
+          <textarea id="requestBody" spellcheck="false">{
+  "nombre_evento": "Taller de creación digital",
+  "localidad": "Teusaquillo",
+  "escenario": "Centro Cultural La Estación",
+  "fecha": "2026-08-15",
+  "entrada_libre": true
+}</textarea>
+
+          <div class="examples">
+            <button class="example" data-method="GET" data-endpoint="/api/agenda-cultural">GET todos</button>
+            <button class="example" data-method="GET" data-endpoint="/api/agenda-cultural/1">GET por id</button>
+            <button class="example" data-method="GET" data-endpoint="/api/agenda-cultural/99">GET no encontrado</button>
+            <button class="example" data-method="POST" data-endpoint="/api/agenda-cultural">POST nuevo</button>
+            <button id="resetBtn" class="secondary-btn">Restablecer</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-title">
+          <span>Respuesta del servidor</span>
+          <small>Lo que recibe el cliente</small>
+        </div>
+        <div class="panel-body">
+          <div class="response-meta">
+            <div class="metric">
+              <span>Estado HTTP</span>
+              <strong id="status">—</strong>
+            </div>
+            <div class="metric">
+              <span>Tiempo simulado</span>
+              <strong id="responseTime">—</strong>
+            </div>
+            <div class="metric">
+              <span>Tamaño</span>
+              <strong id="responseSize">—</strong>
+            </div>
+          </div>
+
+          <div class="label">
+            <span>Cabeceras de la respuesta</span>
+            <span class="hint">Información del servidor</span>
+          </div>
+          <pre id="responseHeaders" class="headers-box">Todavía no hay respuesta.</pre>
+
+          <div class="label">
+            <span>Respuesta JSON</span>
+            <span class="hint">Contenido del recurso solicitado</span>
+          </div>
+          <pre id="responseBody">Presiona “Enviar” para ejecutar una petición.</pre>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <span>Historial de peticiones</span>
+        <small>Registro temporal de la actividad</small>
+      </div>
+      <div style="overflow:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Método</th>
+              <th>Endpoint</th>
+              <th>Estado</th>
+              <th>Tiempo</th>
+            </tr>
+          </thead>
+          <tbody id="history">
+            <tr><td colspan="4" class="empty">No se han realizado peticiones.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Recurso pedagógico autónomo. Funciona completamente en el navegador y no envía datos
+      a ninguna entidad pública. Para la actividad, explica que un servidor real aplicaría además
+      autenticación, controles de seguridad, validaciones, persistencia y políticas de datos abiertos.
+    </footer>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const baseUrl = "https://cultura.distrito.local";
+
+    const initialData = [
+      {
+        id: 1,
+        nombre_evento: "Encuentro de músicas locales",
+        localidad: "La Candelaria",
+        escenario: "Plazoleta Cultural del Centro",
+        fecha: "2026-08-02",
+        entrada_libre: true
+      },
+      {
+        id: 2,
+        nombre_evento: "Laboratorio de fotografía urbana",
+        localidad: "Chapinero",
+        escenario: "Sala Comunitaria Horizonte",
+        fecha: "2026-08-09",
+        entrada_libre: false
+      },
+      {
+        id: 3,
+        nombre_evento: "Festival infantil de lectura",
+        localidad: "Bosa",
+        escenario: "Biblioteca Barrial El Porvenir",
+        fecha: "2026-08-23",
+        entrada_libre: true
+      }
+    ];
+
+    let eventos = structuredClone(initialData);
+    let historyItems = [];
+
+    const methodEl = document.getElementById("method");
+    const endpointEl = document.getElementById("endpoint");
+    const fullUrlEl = document.getElementById("fullUrl");
+    const bodyEl = document.getElementById("requestBody");
+    const sendBtn = document.getElementById("sendBtn");
+    const statusEl = document.getElementById("status");
+    const responseTimeEl = document.getElementById("responseTime");
+    const responseSizeEl = document.getElementById("responseSize");
+    const responseHeadersEl = document.getElementById("responseHeaders");
+    const responseBodyEl = document.getElementById("responseBody");
+    const historyEl = document.getElementById("history");
+    const toastEl = document.getElementById("toast");
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function formatJSON(value) {
+      return JSON.stringify(value, null, 2);
+    }
+
+    function bytesOf(text) {
+      return new Blob([text]).size;
+    }
+
+    function updateFullUrl() {
+      const endpoint = endpointEl.value.trim();
+      fullUrlEl.textContent = baseUrl + (endpoint.startsWith("/") ? endpoint : "/" + endpoint);
+    }
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 1800);
+    }
+
+    function setStatus(code, text) {
+      statusEl.textContent = `${code} ${text}`;
+      statusEl.className = code >= 200 && code < 300 ? "status-ok" : "status-error";
+    }
+
+    function buildHeaders(code, payload) {
+      return [
+        "Content-Type: application/json; charset=utf-8",
+        `Content-Length: ${bytesOf(formatJSON(payload))}`,
+        "Cache-Control: no-store",
+        "Server: Distrito-Cultura-Simulator/1.0",
+        `X-HTTP-Status: ${code}`
+      ].join("\n");
+    }
+
+    function addHistory(method, endpoint, code, text, time) {
+      historyItems.unshift({ method, endpoint, code, text, time });
+      historyEl.innerHTML = historyItems.map(item => `
+        <tr>
+          <td>
+            <span class="method-badge ${item.method === "GET" ? "method-get" : "method-post"}">
+              ${item.method}
+            </span>
+          </td>
+          <td><code>${item.endpoint}</code></td>
+          <td class="${item.code < 300 ? "status-ok" : "status-error"}">${item.code} ${item.text}</td>
+          <td>${item.time} ms</td>
+        </tr>
+      `).join("");
+    }
+
+    function routeRequest(method, endpoint, body) {
+      const normalized = endpoint.trim().replace(/\/+$/, "") || "/";
+      const collectionPath = "/api/agenda-cultural";
+      const itemMatch = normalized.match(/^\/api\/agenda-cultural\/(\d+)$/);
+
+      if (method === "GET" && normalized === collectionPath) {
+        return {
+          code: 200,
+          text: "OK",
+          payload: {
+            entidad_referencia: "Instituto Distrital de Cultura y Turismo — caso histórico educativo",
+            recurso: "agenda-cultural",
+            total: eventos.length,
+            datos: eventos
+          }
+        };
+      }
+
+      if (method === "GET" && itemMatch) {
+        const id = Number(itemMatch[1]);
+        const evento = eventos.find(item => item.id === id);
+
+        if (!evento) {
+          return {
+            code: 404,
+            text: "Not Found",
+            payload: {
+              error: "Evento cultural no encontrado",
+              id_solicitado: id,
+              sugerencia: "Consulta GET /api/agenda-cultural para ver los identificadores disponibles."
+            }
+          };
+        }
+
+        return {
+          code: 200,
+          text: "OK",
+          payload: evento
+        };
+      }
+
+      if (method === "POST" && normalized === collectionPath) {
+        if (!body || typeof body !== "object" || Array.isArray(body)) {
+          return {
+            code: 400,
+            text: "Bad Request",
+            payload: { error: "El cuerpo debe ser un objeto JSON válido." }
+          };
+        }
+
+        const required = ["nombre_evento", "localidad", "escenario", "fecha", "entrada_libre"];
+        const missing = required.filter(field => body[field] === undefined || body[field] === "");
+
+        if (missing.length) {
+          return {
+            code: 422,
+            text: "Unprocessable Entity",
+            payload: {
+              error: "Faltan campos obligatorios.",
+              campos_faltantes: missing,
+              campos_requeridos: required
+            }
+          };
+        }
+
+        if (typeof body.entrada_libre !== "boolean") {
+          return {
+            code: 422,
+            text: "Unprocessable Entity",
+            payload: {
+              error: "El campo entrada_libre debe ser true o false.",
+              valor_recibido: body.entrada_libre
+            }
+          };
+        }
+
+        const nuevo = {
+          id: eventos.length ? Math.max(...eventos.map(e => e.id)) + 1 : 1,
+          nombre_evento: String(body.nombre_evento),
+          localidad: String(body.localidad),
+          escenario: String(body.escenario),
+          fecha: String(body.fecha),
+          entrada_libre: body.entrada_libre
+        };
+
+        eventos.push(nuevo);
+
+        return {
+          code: 201,
+          text: "Created",
+          payload: {
+            mensaje: "Evento registrado en la agenda cultural simulada.",
+            datos: nuevo
+          }
+        };
+      }
+
+      return {
+        code: 404,
+        text: "Not Found",
+        payload: {
+          error: "Endpoint no disponible en este servidor educativo.",
+          endpoints_disponibles: [
+            "GET /api/agenda-cultural",
+            "GET /api/agenda-cultural/:id",
+            "POST /api/agenda-cultural"
+          ]
+        }
+      };
+    }
+
+    async function sendRequest() {
+      const method = methodEl.value;
+      const endpoint = endpointEl.value;
+      const startedAt = performance.now();
+
+      sendBtn.disabled = true;
+      sendBtn.textContent = "Enviando...";
+      responseBodyEl.textContent = "El servidor está procesando la petición...";
+      responseHeadersEl.textContent = "Esperando cabeceras...";
+
+      let parsedBody = null;
+
+      if (method === "POST") {
+        try {
+          parsedBody = JSON.parse(bodyEl.value);
+        } catch (error) {
+          await sleep(250);
+          const elapsed = Math.round(performance.now() - startedAt);
+          const payload = {
+            error: "JSON inválido",
+            detalle: "Revisa comas, comillas, llaves y tipos de datos."
+          };
+
+          setStatus(400, "Bad Request");
+          responseTimeEl.textContent = `${elapsed} ms`;
+          responseSizeEl.textContent = `${bytesOf(formatJSON(payload))} bytes`;
+          responseHeadersEl.textContent = buildHeaders(400, payload);
+          responseBodyEl.textContent = formatJSON(payload);
+          addHistory(method, endpoint, 400, "Bad Request", elapsed);
+          sendBtn.disabled = false;
+          sendBtn.textContent = "Enviar";
+          return;
+        }
+      }
+
+      const simulatedLatency = Math.floor(Math.random() * 480) + 220;
+      await sleep(simulatedLatency);
+
+      const result = routeRequest(method, endpoint, parsedBody);
+      const elapsed = Math.round(performance.now() - startedAt);
+      const responseText = formatJSON(result.payload);
+
+      setStatus(result.code, result.text);
+      responseTimeEl.textContent = `${elapsed} ms`;
+      responseSizeEl.textContent = `${bytesOf(responseText)} bytes`;
+      responseHeadersEl.textContent = buildHeaders(result.code, result.payload);
+      responseBodyEl.textContent = responseText;
+      addHistory(method, endpoint, result.code, result.text, elapsed);
+
+      sendBtn.disabled = false;
+      sendBtn.textContent = "Enviar";
+    }
+
+    sendBtn.addEventListener("click", sendRequest);
+    endpointEl.addEventListener("input", updateFullUrl);
+
+    bodyEl.addEventListener("keydown", event => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        sendRequest();
+      }
+    });
+
+    methodEl.addEventListener("change", () => {
+      const isGet = methodEl.value === "GET";
+      bodyEl.disabled = isGet;
+      bodyEl.style.opacity = isGet ? ".55" : "1";
+    });
+
+    document.querySelectorAll(".example").forEach(button => {
+      button.addEventListener("click", () => {
+        methodEl.value = button.dataset.method;
+        endpointEl.value = button.dataset.endpoint;
+        methodEl.dispatchEvent(new Event("change"));
+        updateFullUrl();
+
+        if (button.dataset.method === "POST") {
+          bodyEl.value = formatJSON({
+            nombre_evento: "Taller de creación digital",
+            localidad: "Teusaquillo",
+            escenario: "Centro Cultural La Estación",
+            fecha: "2026-08-15",
+            entrada_libre: true
+          });
+        }
+
+        showToast("Ejemplo cargado");
+      });
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      eventos = structuredClone(initialData);
+      historyItems = [];
+      historyEl.innerHTML = '<tr><td colspan="4" class="empty">No se han realizado peticiones.</td></tr>';
+      methodEl.value = "GET";
+      endpointEl.value = "/api/agenda-cultural";
+      methodEl.dispatchEvent(new Event("change"));
+      updateFullUrl();
+      statusEl.textContent = "—";
+      statusEl.className = "";
+      responseTimeEl.textContent = "—";
+      responseSizeEl.textContent = "—";
+      responseHeadersEl.textContent = "Todavía no hay respuesta.";
+      responseBodyEl.textContent = "Presiona “Enviar” para ejecutar una petición.";
+      showToast("Datos restablecidos");
+    });
+
+    methodEl.dispatchEvent(new Event("change"));
+    updateFullUrl();
+  </script>
+</body>
+</html>
